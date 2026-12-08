@@ -1,7 +1,8 @@
 import streamlit as st
 import pandas as pd
+from pathlib import Path
 
-df = pd.read_csv("NBA_app_data.csv")
+df = pd.read_csv(Path(__file__).parent / "NBA_app_data.csv")
 
 st.title("🏀 NBA Player Stats Compared!")
 st.subheader("By: Bridget Selna 💓")
@@ -41,7 +42,7 @@ with col1:
         player1_filtered = player1_data[player1_data["season"].between(start_s1, end_s1)]
 #filter rows for range
     elif len(seasons1) == 1:
-        st.info("Only 1 season available for {player1}: {seasons1[0]}")
+        st.info(f"Only 1 season available for {player1}: {seasons1[0]}")
         player1_filtered = player1_data
     else:
         player1_filtered = pd.DataFrame()
@@ -108,15 +109,15 @@ with col2:
     player2 = st.selectbox("Select a player:", players2, key="player2_select")
 
 # Filter the data by player
-    player2_data = team2_data[team2_data["player_name"] == player2]
+    player2_data = team2_data[team2_data["player_name"] == player2].sort_values("season")
 #slider for specific season
     seasons2 = sorted(player2_data['season'].dropna().unique())
-    if len(seasons1) > 1:
+    if len(seasons2) > 1:
         start_s2, end_s2 = st.select_slider("Select Seasons:", options=seasons2,value=(seasons2[0], seasons2[-1]), key=f"slider2_{player2}")
         player2_filtered = player2_data[player2_data["season"].between(start_s2, end_s2)]
 #filter rows for range
-    elif len(seasons2) == 2:
-        st.info("Only 1 season available for {player2}: {seasons2[0]}")
+    elif len(seasons2) == 1:
+        st.info(f"Only 1 season available for {player2}: {seasons2[0]}")
         player2_filtered = player2_data
     else:
         player2_filtered = pd.DataFrame()
