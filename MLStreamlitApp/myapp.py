@@ -5,7 +5,11 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split, GridSearchCV
 from sklearn.tree import DecisionTreeRegressor, DecisionTreeClassifier, plot_tree
-
+from sklearn.metrics import (
+    r2_score, mean_absolute_error,
+    accuracy_score, precision_score, recall_score,
+    ConfusionMatrixDisplay
+)
 
 st.title("Machine Learning!🤖")
 st.subheader("By: Bridget Selna 💓")
@@ -101,7 +105,16 @@ if st.button("Find suggested settings!"):
 
     grid_search.fit(X_train, y_train)
 
-    best = grid_search.best_params_
+        # Save the result so it is still here after a slider moves and the page reruns
+    st.session_state["suggestion"] = {
+        "signature": (data_source, target, tuple(X.columns)),
+        "best": grid_search.best_params_,
+    }
+
+# Show the saved suggestion, but only if it was made for the current data and target
+saved = st.session_state.get("suggestion")
+if saved and saved["signature"] == (data_source, target, tuple(X.columns)):
+    best = saved["best"]
     st.info(
         f"Suggested settings: max_depth = {best['max_depth']}, "
         f"min_samples_split = {best['min_samples_split']}. "
@@ -162,11 +175,7 @@ st.pyplot(fig_tree)
 
 st.caption("Each box is a yes/no question about one feature. If the answer is yes, follow the left arrow, and if no, follow the right arrow. The boxes at the bottom are the model's guesses. Only the top few levels are shown so it stays readable.")
 #2 performance metrics on the test data R2, MAE, accuraccy, precision, recall
-from sklearn.metrics import (
-    r2_score, mean_absolute_error,
-    accuracy_score, precision_score, recall_score,
-    ConfusionMatrixDisplay
-)
+
 st.header("5. Results")
 
 #model's guesses
@@ -182,9 +191,9 @@ if task == "regression":
     st.write("R² (test): It shows how much better the model is than just guessing the average every time, where 1.0 is perfect, 0 is no better than guessing, and negative is worse. It’s calculated on test songs the model never saw, so it’s the score that counts")
     st.write("R² (train): It’s the same score on the songs the model studied, and if it’s much higher than the test R², the model is overfitting (memorizing instead of learning).")
     st.write( "MAE: It’s the average number of points the model’s guesses are off by, in the same units as your target, so lower is better.")
-    col1.metric("R² (test)", f"{test_r2}")
-    col2.metric("MAE (test)", f"{mae}")
-    col3.metric("R² (train)", f"{train_r2}")
+    col1.metric("R² (test)", f"{test_r2:.3f}")
+    col2.metric("MAE (test)", f"{mae:.3f}")
+    col3.metric("R² (train)", f"{train_r2:.3f}")
 else:
     train_acc = accuracy_score(y_train, y_train_pred)
     test_acc = accuracy_score(y_test, y_test_pred)
@@ -195,12 +204,12 @@ else:
     st.write("Recall (test): Of all the rows that truly belong to a category, this is how many the model managed to find.")
     st.write("Accuracy (train): The share of training rows the model got right, which is only useful for comparing to the test accuracy, since a much higher train score means overfitting.")
     col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Accuracy (test)", f"{test_acc}")
-    col2.metric("Precision (test)", f"{precision}")
-    col3.metric("Recall (test)", f"{recall}")
-    col4.metric("Accuracy (train)", f"{train_acc}")
+    col1.metric("Accuracy (test)", f"{test_acc:.3f}")
+    col2.metric("Precision (test)", f"{precision:.3f}")
+    col3.metric("Recall (test)", f"{recall:.3f}")
+    col4.metric("Accuracy (train)", f"{train_acc:.3f}")
 
-#CONFUSION MATRIX
+#CHART
 st.subheader("Chart")
 
 fig, ax = plt.subplots()
@@ -213,7 +222,7 @@ if task == "regression":   #make residual plot for this one
     ax.set_ylabel("Residual (actual - predicted)")
     ax.set_title("Residual Plot (test data)")
     st.caption("Each dot is one test row. The red line is zero error. Dots above the line mean the model guessed too low, and dots below mean it guessed too high. The farther a dot is from the line, the bigger the mistake.")
-    st.write("This chart shows how wrong the model’s guesses were. Each dot is one test song. The red line means “no error,” so dots on the line were guessed perfectly, dots above it were guessed too low, and dots below it were guessed too high. The farther a dot is from the line, the bigger the mistake.")
+    st.write("This chart shows how wrong the model’s guesses were. Each dot is one test row. The red line means “no error,” so dots on the line were guessed perfectly, dots above it were guessed too low, and dots below it were guessed too high. The farther a dot is from the line, the bigger the mistake.")
 else:
     ConfusionMatrixDisplay.from_predictions(y_test, y_test_pred, ax=ax)
     ax.set_title("Confusion Matrix (test data)")
