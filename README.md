@@ -5,7 +5,7 @@
 
 ### 1. [Basic Streamlit App](basic_streamlit_app/)
 Through this project, I used a dataset about NBA player statistics to make a basic Streamlit app. This app lets you explore and you can compare 2 NBA players' statistics. You can then pick a team, then a player from that team, and use the slider feature to zero in on one specific year to compare. Finally, you can view the results in the table and charts that are displayed. 
-**Deployed app:** [open the deployed app]([https://bselna-lab-selna-data-science-portfo-mlstreamlitappmyapp-csgkef.streamlit.app/](https://selna-data-science-portfolio-mcpd7cqkk77sjusthod8rz.streamlit.app/))
+**Deployed app:** [open the deployed app](https://selna-data-science-portfolio-mcpd7cqkk77sjusthod8rz.streamlit.app/)
 
 
 ### 2. [Tidy Data Project: Mutant Moneyball](TidyData-Project/)
