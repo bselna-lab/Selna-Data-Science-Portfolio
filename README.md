@@ -1,5 +1,6 @@
 # Selna-Data-Science-Portfolio
 ## This repository collects my coding and data projects from Introduction to Data Science.
+A collection of coding and data projects from Introduction to Data Science, covering data cleaning, interactive apps, and machine learning.
 
 ## Projects:
 
@@ -24,6 +25,6 @@ My first project, the Streamlit app, shows that I can build an interactive tool 
 | Programming | Python |
 | Data cleaning and analysis | pandas, tidy data principles |
 | Visualization | matplotlib, seaborn |
-| App development | Streamlit || GitHub |
+| App development | Streamlit | GitHub |
 
 
