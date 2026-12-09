@@ -124,6 +124,8 @@ st.caption(
     "so it is squashed down to two axes just for this picture. Clusters that "
     "form separate clumps are well separated. Clusters that overlap are not."
 )
+
+#diagnostic for how many clusters to choose
 st.subheader("How many clusters should I actually use?")
 @st.cache_data
 def kmeans_diagnostics(data, max_k):
@@ -137,3 +139,38 @@ def kmeans_diagnostics(data, max_k):
         silhouettes.append(silhouette_score(X_used, labels))
     return ks, inertias, silhouettes
 km, inertias, silhouettes = kmeans_diagnostics(X_used, max_k)
+
+col1, col2 = st.columns(2)
+with col1:
+    fig_elbow, ax_elbow = plt.subplots()
+    ax_elbow.plot(km, inertias, marker="o")
+    ax_elbow.axvline(k, color="red", linestyle="--")
+    ax_elbow.set_xlabel("Number of clusters (k)")
+    ax_elbow.set_ylabel("Inertia")
+    ax_elbow.set_title("Elbow plot")
+    st.pyplot(fig_elbow)
+    st.caption(
+        "Inertia measures how spread out the rows are inside their clusters. "
+        "It always drops as k grows, so look for the 'elbow' where the drop "
+        "slows down. That k captures most of the structure without splitting "
+        "the data too finely. The red line marks your current k."
+    )
+with col2:
+    fig_sil, ax_sil = plt.subplots()
+    ax_sil.plot(km, silhouettes, marker="o")
+    ax_sil.axvline(k, color="red", linestyle="--")
+    ax_sil.set_xlabel("Number of clusters (k)")
+    ax_sil.set_ylabel("Average silhouette score")
+    ax_sil.set_title("Silhouette scores")
+    st.pyplot(fig_sil)
+    st.caption(
+        "The silhouette score (from -1 to 1) shows how well each row fits its "
+        "own cluster compared with the nearest other cluster. Higher is "
+        "better, so the tallest point is the best-supported k. Scores near 0 "
+        "mean clusters overlap."
+    )
+best_k = km[silhouettes.index(max(silhouettes))]
+st.write(
+    f"The silhouette score is highest at k = {best_k}. "
+    f"Your current choice, k = {k}, scores {silhouettes[k - 2]:.3f}."
+)
