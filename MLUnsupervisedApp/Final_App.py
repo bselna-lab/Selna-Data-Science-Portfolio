@@ -2,9 +2,6 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 from pathlib import Path
-import matplotlib.pyplot as plt
-from sklearn.model_selection import train_test_split, GridSearchCV
-from sklearn.tree import DecisionTreeRegressor, DecisionTreeClassifier, plot_tree
 
 
 st.title("Unsupervised Machine Learning!🤖")
