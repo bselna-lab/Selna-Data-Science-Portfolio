@@ -1,8 +1,12 @@
 import pandas as pd
+import numpy as np
 import streamlit as st
 from pathlib import Path
 from sklearn.datasets import load_wine
 from sklearn.preprocessing import StandardScaler
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
 
 st.title("Unsupervised Machine Learning!🤖")
 st.subheader("By: Bridget Selna 💓")
@@ -71,3 +75,50 @@ if scale:
     X_used = StandardScaler().fit_transform(X)
 else:
     X_used = X.values
+
+# Starting K-means clustering
+st.header("3. K-means clustering")
+st.write(    
+    "K-means sorts the rows into k groups. It picks k center points, assigns "
+    "each row to its nearest center, moves each center to the middle of its "
+    "group, and repeats until nothing changes."
+)
+
+#slider for # of clusters
+
+max_k = min(10, X_used.shape[0] - 1)
+k = st.slider("Number of clusters (k)", min_value=2, max_value=max_k, value=min(3, max_k))
+
+kmeans = KMeans(n_clusters=k, n_init=10, random_state=42)
+labels = kmeans.fit_predict(X_used)
+clusters = kmeans.fit_predict(X_used)
+
+#adding scatterplot for K-means
+
+# Reduce the data to 2 dimensions for visualization using PCA
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X_used)
+
+# For comparison, visualize true labels using PCA (same 2D projection)
+fig, ax = plt.subplots(figsize=(8, 6))
+
+for cluster_label in np.unique(labels):
+    mask = labels == cluster_label
+    ax.scatter(
+        X_pca[mask, 0], X_pca[mask, 1],
+        alpha=0.7, edgecolor="k", s=60,
+        label=f"Cluster {cluster_label}",
+    )
+
+ax.set_xlabel("Principal Component 1")
+ax.set_ylabel("Principal Component 2")
+ax.set_title(f"K-means clusters (k = {k}): 2D PCA projection")
+ax.legend(loc="best")
+ax.grid(True)
+st.pyplot(fig)
+
+st.caption(
+    "Each dot is one row, colored by its cluster. The data has many features, "
+    "so it is squashed down to two axes just for this picture. Clusters that "
+    "form separate clumps are well separated. Clusters that overlap are not."
+)
