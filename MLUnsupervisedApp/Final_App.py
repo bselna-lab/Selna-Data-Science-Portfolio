@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
 from sklearn.metrics import silhouette_score
+from scipy.cluster.hierarchy import linkage, dendrogram, fcluster
 
 st.title("Unsupervised Machine Learning!🤖")
 st.subheader("By: Bridget Selna 💓")
@@ -174,3 +175,56 @@ st.write(
     f"The silhouette score is highest at k = {best_k}. "
     f"Your current choice, k = {k}, scores {silhouettes[k - 2]:.3f}."
 )
+
+st.header("4. Hierarchical Clustering")
+
+st.write(
+    "Hierarchical clustering starts with every row as its own cluster and "
+    "repeatedly merges the two closest clusters until only one is left. "
+    "The result is a tree, called a dendrogram, that shows the merge history."
+)
+
+linkage_method = st.selectbox(
+    "Linkage method",
+    ["ward", "complete", "average", "single"],
+    help="How the distance between two clusters is measured. " \
+    "Ward = Merges the pair that increases the overall spread the least. Usually makes compact, even-sized clusters." \
+    "Complete = Uses the distance between the two farthest members. " \
+    "Average = Uses the average distance across all pairs." \
+    "Single = Uses the distance between the two closest members. Can make long, stringy chains.",
+)
+
+max_h = min(10, X_used.shape[0] - 1)
+h_k = st.slider("Number of clusters to cut the tree into", 2, max_h, min(3, max_h))
+
+Z = linkage(X_used, method=linkage_method)
+h_labels = fcluster(Z, t=h_k, criterion="maxclust")
+
+#making the dendrogram
+st.subheader("The dendrogram:")
+
+# Height of the cut line that gives exactly h_k clusters
+cut_height = (Z[-(h_k - 1), 2] + Z[-h_k, 2]) / 2
+
+fig_d, ax_d = plt.subplots(figsize=(10, 5))
+dendrogram(
+    Z,
+    truncate_mode="lastp",
+    p=30,
+    color_threshold=cut_height,
+    ax=ax_d,
+)
+ax_d.axhline(cut_height, color="red", linestyle="--")
+ax_d.set_xlabel("Cluster (number of rows in parentheses)")
+ax_d.set_ylabel("Distance when merged")
+ax_d.set_title(f"Dendrogram ({linkage_method} linkage)")
+st.pyplot(fig_d)
+
+st.caption(
+    "Read the tree from the bottom up. Each join shows two groups merging, and "
+    "the height of the join is how different they were. The red dashed line is "
+    "where the tree is cut. Each branch it crosses becomes one cluster, shown "
+    "in its own color. Long vertical branches below the line mean the clusters "
+    "are clearly distinct."
+)
+
