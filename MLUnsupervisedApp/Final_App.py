@@ -11,17 +11,15 @@ st.write(
     "k-means clustering, hierarchical clustering, and PCA."
 )
 st.header("1. Choose your data")
-data_source = st.radio(
-    "Where should the data come from?",
-    ["Use the sample Wine dataset", "Upload my own CSV"]
-)
+data_source = st.radio("Where should the data come from?", ["Use the sample Wine dataset", "Upload my own CSV"])
+
 @st.cache_data
 def load_sample():
     # wine.csv lives in the same folder as this .py file
     return pd.read_csv(Path(__file__).parent / "wine.csv")
 
 if data_source == "Use the sample Wine dataset":
-    df = load_sample
+    df = load_sample()
 else:
     uploaded_file = st.file_uploader("Upload a CSV file", type="csv")
     if uploaded_file is None:
