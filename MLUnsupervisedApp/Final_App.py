@@ -1,6 +1,7 @@
 import pandas as pd
 import streamlit as st
 from pathlib import Path
+from sklearn.datasets import load_wine
 
 st.title("Unsupervised Machine Learning!🤖")
 st.subheader("By: Bridget Selna 💓")
@@ -21,8 +22,8 @@ data_source = st.radio(
 
 @st.cache_data
 def load_sample():
-    # wine.csv lives in the same folder as this .py file
-    return pd.read_csv(Path(__file__).parent / "wine.csv")
+    wine = load_wine(as_frame=True)
+    return wine.frame.rename(columns={"target": "class"})
 
 if data_source == SAMPLE_OPTION:
     df = load_sample()
