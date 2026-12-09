@@ -134,10 +134,10 @@ def kmeans_diagnostics(data, max_k):
     inertias, silhouettes = [], []
     for k in ks:
         km = KMeans(n_clusters=k, n_init=10, random_state=42)
-        km.fit(X_used)
+        km.fit(data)
         inertias.append(km.inertia_)  # inertia: sum of squared distances within clusters
         labels = km.labels_
-        silhouettes.append(silhouette_score(X_used, labels))
+        silhouettes.append(silhouette_score(data, labels))
     return ks, inertias, silhouettes
 km, inertias, silhouettes = kmeans_diagnostics(X_used, max_k)
 
