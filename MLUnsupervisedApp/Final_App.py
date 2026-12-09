@@ -40,6 +40,7 @@ st.dataframe(df.head())
 
 st.header("2. Choose your features:")
 
+numeric_cols = df.select_dtypes(include="number").columns.tolist()
 # Preselect every numeric column except the wine "class" label
 default_features = [c for c in numeric_cols if c != "class"]
 
