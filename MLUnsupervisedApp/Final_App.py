@@ -249,6 +249,32 @@ pca_model = PCA(n_components=n_components)
 X_pca_result = pca_model.fit_transform(X_used)
 explained = pca_model.explained_variance_ratio_
 
+#the explained variance plot
+pcs = np.arange(1, n_components + 1)
+
+fig_ev, ax_ev = plt.subplots()
+ax_ev.bar(pcs, explained, label="Each component")
+ax_ev.plot(pcs, np.cumsum(explained), marker="o", color="red", label="Running total")
+ax_ev.set_xticks(pcs)
+ax_ev.set_ylim(0, 1.05)
+ax_ev.set_xlabel("Principal component")
+ax_ev.set_ylabel("Share of total variation")
+ax_ev.set_title("Explained variance")
+ax_ev.legend(loc="center right")
+st.pyplot(fig_ev)
+
+st.write(
+    f"Together, these {n_components} components capture "
+    f"**{explained.sum():.1%}** of the variation in your data."
+)
+st.caption(
+    "Each bar shows how much of the data's variation one component captures. "
+    "The red line adds them up as you go. A good number of components is where "
+    "the red line starts to flatten, because adding more gives little extra "
+    "information. If a few bars are tall and the rest are tiny, the data can "
+    "be summarized well with just a few components."
+)
+
 #the PCA Scatterplot
 fig_pc, ax_pc = plt.subplots(figsize=(8, 6))
 scatter = ax_pc.scatter(
