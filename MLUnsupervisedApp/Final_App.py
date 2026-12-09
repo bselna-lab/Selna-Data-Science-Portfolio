@@ -228,3 +228,44 @@ st.caption(
     "are clearly distinct."
 )
 
+#5 Adding PCA
+st.header("5. Principal Component Analysis (PCA)")
+st.write("PCA finds new axes, called principal components, that combine your "
+    "original features. The first component captures the most variation in "
+    "the data, the second captures the most of what is left, and so on. "
+    "Keeping just a few components can summarize many features."
+)
+
+#Adding the slider for components
+max_pc = min(X_used.shape[0], X_used.shape[1])
+if max_pc > 2:
+    n_components = st.slider("Number of components to keep", 2, max_pc, min(3, max_pc),
+    help="If the first few components capture most of the variation, you can describe your data with far fewer columns and lose little. The explained variance of a component is the share of the total variation it captures.",
+    )
+else:
+    n_components = 2
+
+pca_model = PCA(n_components=n_components)
+X_pca_result = pca_model.fit_transform(X_used)
+explained = pca_model.explained_variance_ratio_
+
+#the PCA Scatterplot
+fig_pc, ax_pc = plt.subplots(figsize=(8, 6))
+scatter = ax_pc.scatter(
+    X_pca_result[:, 0], X_pca_result[:, 1],
+    c=labels, cmap="viridis", alpha=0.7, edgecolor="k", s=60,
+)
+ax_pc.set_xlabel(f"Component 1 ({explained[0]:.1%} of variation)")
+ax_pc.set_ylabel(f"Component 2 ({explained[1]:.1%} of variation)")
+ax_pc.set_title("Data projected onto the first two components")
+ax_pc.grid(True)
+st.pyplot(fig_pc)
+
+st.caption(
+    "Each dot is one row, placed by its scores on the first two components. "
+    "Dots are colored by their k-means cluster from section 3. If the colors "
+    "form separate clumps, the clusters line up with the main directions of "
+    "variation in the data. The axis labels show how much of the total "
+    "variation each component captures."
+)
+
