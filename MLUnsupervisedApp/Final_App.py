@@ -1,8 +1,6 @@
-import numpy as np
 import pandas as pd
 import streamlit as st
 from pathlib import Path
-
 
 st.title("Unsupervised Machine Learning!🤖")
 st.subheader("By: Bridget Selna 💓")
@@ -10,15 +8,23 @@ st.write(
     "Upload a dataset, choose your features, and explore it with "
     "k-means clustering, hierarchical clustering, and PCA."
 )
+
 st.header("1. Choose your data")
-data_source = st.radio("Where should the data come from?", ["Use the sample Wine dataset", "Upload my own CSV"])
+
+SAMPLE_OPTION = "Use the sample Wine dataset"
+UPLOAD_OPTION = "Upload my own CSV"
+
+data_source = st.radio(
+    "Where should the data come from?",
+    [SAMPLE_OPTION, UPLOAD_OPTION]
+)
 
 @st.cache_data
 def load_sample():
     # wine.csv lives in the same folder as this .py file
     return pd.read_csv(Path(__file__).parent / "wine.csv")
 
-if data_source == "Use the sample Wine dataset":
+if data_source == SAMPLE_OPTION:
     df = load_sample()
 else:
     uploaded_file = st.file_uploader("Upload a CSV file", type="csv")
