@@ -7,6 +7,7 @@ from sklearn.preprocessing import StandardScaler
 import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
+from sklearn.metrics import silhouette_score
 
 st.title("Unsupervised Machine Learning!🤖")
 st.subheader("By: Bridget Selna 💓")
@@ -93,6 +94,18 @@ kmeans = KMeans(n_clusters=k, n_init=10, random_state=42)
 labels = kmeans.fit_predict(X_used)
 clusters = kmeans.fit_predict(X_used)
 
+st.subheader("How many clusters should I actually use?")
+@st.cache_data
+def kmeans_diagnostics(data, max_k):
+    ks = list(range(2, max_k + 1))
+    inertias, silhouettes = [], []
+    for k in ks:
+        km = KMeans(n_clusters=k, random_state=42)
+        km.fit(X_used)
+        inertias.append(km.inertia_)  # inertia: sum of squared distances within clusters
+        labels = km.labels_
+        silhouettes.append(silhouette_score(X_used, labels))
+km, inertias, silhouettes = kmeans_diagnostics(X_used, max_k)
 #adding scatterplot for K-means
 
 # Reduce the data to 2 dimensions for visualization using PCA
